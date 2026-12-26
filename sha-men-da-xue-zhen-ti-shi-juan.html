@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>试卷</title>
+<style>
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#17201d;--mut:#5c6b66;--line:#dbe3df;--teal:#0e5a52;--teal2:#e3efec;--amber:#b97a1a;--amberbg:#fdf3e0;--red:#a33b32;--redbg:#fbeae8;--blue:#27567e;--bluebg:#e7eff6}
+@media(prefers-color-scheme:dark){:root{--bg:#101514;--panel:#18201d;--ink:#e8efec;--mut:#9db0a8;--line:#2a3632;--teal:#5fc4b5;--teal2:#1d2f2b;--amber:#e0aa4e;--amberbg:#2e2617;--red:#e08a80;--redbg:#33201e;--blue:#8ab6d9;--bluebg:#1c2a36}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:44px;margin:0;letter-spacing:.08em}
+.sub{color:var(--mut);margin:6px 0 0;font-size:14px}
+.note{margin:18px 0;padding:13px 15px;background:var(--teal2);border-radius:10px;font-size:14px}
+.note a{color:var(--teal)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
+.search{width:100%;min-height:48px;padding:12px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{min-height:38px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media(prefers-color-scheme:dark){.chip.on{color:#0c1512}}
+.stats{color:var(--mut);font-size:13px;margin:4px 2px 14px}
+.course{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+.course>button,.subf>button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:var(--ink);cursor:pointer;min-height:52px;padding:12px 16px;font:inherit}
+.course>button{font-size:19px;font-weight:700}
+.folder{flex:none;width:26px;height:20px;position:relative}
+.folder:before{content:"";position:absolute;inset:4px 0 0;background:#e8b84b;border-radius:3px}
+.folder:after{content:"";position:absolute;left:0;top:0;width:12px;height:7px;background:#e8b84b;border-radius:3px 5px 0 0}
+.count{margin-left:auto;color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap}
+.chev{color:var(--mut);transition:transform .15s}
+.open>.chev,.open>button .chev{transform:rotate(90deg)}
+.body{display:none;padding:0 16px 16px}
+.course.open>.body,.subf.open>.body{display:block}
+.cnote{color:var(--mut);font-size:13px;margin:0 0 10px}
+.subf{border:1px solid var(--line);border-radius:11px;margin:10px 0;background:var(--bg)}
+.subf>button{font-size:16px;font-weight:700;min-height:48px}
+.subf .body{padding:0 12px 12px}
+.type{margin:14px 0 6px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:700}
+.t-mid{background:var(--bluebg);color:var(--blue)}.t-fin{background:var(--teal2);color:var(--teal)}.t-mock{background:var(--amberbg);color:var(--amber)}
+ul{list-style:none;margin:0;padding:0}
+li.paper{padding:10px 2px;border-top:1px dashed var(--line)}
+li.paper:first-child{border-top:0}
+.paper a{color:var(--ink);text-decoration:none;font-weight:600}
+.paper a:hover{color:var(--teal);text-decoration:underline}
+.meta{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--teal2);color:var(--teal);margin-right:5px;vertical-align:1px}
+.badge.mock{background:var(--amberbg);color:var(--amber)}.badge.wait{background:var(--redbg);color:var(--red)}.badge.ans{background:var(--bluebg);color:var(--blue)}
+.group{border:1.5px solid var(--amber);border-radius:11px;padding:10px 12px;margin:10px 0;background:var(--amberbg)}
+.group h4{margin:0 0 4px;font-size:15px}
+.group .gmeta{color:var(--mut);font-size:12.5px;margin:0 0 6px}
+.group li.paper{border-top-color:rgba(150,120,60,.35)}
+.ver{font-weight:700;color:var(--amber);margin-right:6px}
+.empty{color:var(--mut);font-size:14px;padding:8px 2px}
+.src{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.src h2{font-size:17px;margin:0 0 8px}.src p,.src li{font-size:14px;color:var(--mut)}
+.src ul{list-style:disc;padding-left:20px}.src a{color:var(--teal)}
+.hide{display:none!important}
+@media(max-width:560px){h1{font-size:36px}.wrap{padding:20px 13px 48px}.course>button{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>试卷</h1>
+<p class="sub">厦门大学本科试卷整理 · 按课程名称分文件夹，分册再分开，里面分期中 / 期末 / 模拟</p>
+<div class="note">本科试卷学校不统一对外公开：按厦大本科课程考核管理办法，学期试卷存档保存、不发给学生（<a href="https://soe.xmu.edu.cn/info/1441/178554.htm" target="_blank" rel="noopener">办法原文</a>；<a href="https://jwc.xmu.edu.cn/info/1921/49991.htm" target="_blank" rel="noopener">教务处存档要求</a>）。所以这里以 <b>GitHub 学生公开仓库</b>为主要来源，官网精品课程、公开试卷 PDF 作补充；每条标明来源与答案情况，找不到公开原卷的标「待补」，模拟单独放、绝不混进真题。同名但版本可能不同的卷子不删不合并，用同名文件夹框在一起分版本列。</div>
+<div class="bar">
+<input class="search" id="q" type="search" placeholder="搜课程名称、年份或关键词，如：微积分、大学物理、2024、模拟" aria-label="搜索课程">
+<div class="chips" id="chips">
+<button class="chip on" data-f="all">全部</button><button class="chip" data-f="期中">只看期中</button><button class="chip" data-f="期末">只看期末</button><button class="chip" data-f="模拟">只看模拟</button>
+<button class="chip" id="expand">全部展开</button><button class="chip" id="collapse">全部收起</button>
+</div>
+</div>
+<p class="stats" id="stats"></p>
+<main id="list"></main>
+<p class="empty hide" id="none">没有找到匹配的课程或试卷，换个关键词试试。</p>
+<section class="src">
+<h2>来源说明</h2>
+<ul>
+<li><b>GitHub（主要来源）</b>：<a href="https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources" target="_blank" rel="noopener">sunshine-sutingjun/XMU-CS23-Learning-Resources</a>（厦大 23 级课程资料，含期中期末真题）、<a href="https://github.com/Misaka-xxw/XMU-CS-exam" target="_blank" rel="noopener">Misaka-xxw/XMU-CS-exam</a>（计科试卷答案互助库）、<a href="https://github.com/alkali210/XMU-ChemLearning" target="_blank" rel="noopener">alkali210/XMU-ChemLearning</a>（化院学习资料）、<a href="https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md" target="_blank" rel="noopener">hgcode1130/XMU_C_language_PeerTeacher</a>（C/C++ 历年试题）。学生整理、非学校官方，打开后请核对卷面课程与年份；条目链接直达对应目录，文件名写在条目标题里。</li>
+<li><b>GitHub（本轮新增核查）</b>：<a href="https://github.com/lovemaoli/XMU_SeLearning" target="_blank" rel="noopener">lovemaoli/XMU_SeLearning</a>（厦大软件工程学习材料，微积分/大物/线代/概统/C/C++/离散/数据结构/组成原理/嵌入式/电路/思修等历年卷）、<a href="https://github.com/YUK1PEDIA/XMU-SE" target="_blank" rel="noopener">YUK1PEDIA/XMU-SE</a>（2022 级软件工程课程资料）、<a href="https://github.com/Zeppeli777/XMU-SE-2023-Resources" target="_blank" rel="noopener">Zeppeli777/XMU-SE-2023-Resources</a>（2023 级软件工程资料）、<a href="https://github.com/yj-w-03/XMU-CS-junior-year" target="_blank" rel="noopener">yj-w-03/XMU-CS-junior-year</a>、<a href="https://github.com/wegret/XMU_Assembly" target="_blank" rel="noopener">wegret/XMU_Assembly</a>（汇编往届上机题）。均为学生整理、非官方；本轮按仓库目录逐项核对文件名后收录，作业、课件、实验报告和标注「不是本校真题」的未收录。</li>
+<li><b>官网补充</b>：<a href="https://gdjpkc.xmu.edu.cn/TestPaperList.aspx?cID=35&Page=2" target="_blank" rel="noopener">厦门大学《高等代数》精品课程 · 课程试卷</a>（试题与参考答案，部分标注禁止下载）。</li>
+<li><b>公开试卷 PDF</b>：chzhc.cn 收录的厦大课程试卷原卷扫描/电子版，条目逐份直达 PDF。</li>
+<li>厦门大学嘉庚学院、马来西亚分校的试卷与厦大本部不是同一套，未收录。无法核实课程、本科属性或期中/期末/模拟属性的，不硬塞，标「待核实」或「待补」。</li>
+</ul>
+<p>整理于 2026-12-27。仓库内容会更新，链接失效或发现新卷子时按课程名补进对应文件夹即可。</p>
+</section>
+<section class="src" id="opensource">
+<h2>开源与存放（GitHub + 网盘）</h2>
+<p>这份目录准备上传到 <b>GitHub 公开仓库开源</b>：仓库里放本页 <code>index.html</code>、目录数据 <code>data.json</code> 和 <code>README.md</code>，结构就是页面现在的层级——课程 → 分册（上/下、I/II/III/IV）→ 期中 / 期末 / 模拟 → 同名版本文件夹，每条带来源链接。GitHub 放不下或不适合放的<b>大文件、整包压缩包先放我们的 TeraBox 网盘（1TB）</b>，仓库目录里在对应课程下留索引位置（课程名 + 文件名 + 「网盘待上传/待补分享链接」），不让大文件把仓库撑爆。</p>
+<p>仓库和网盘分享链接<b>尚未创建</b>，所以这里不编造链接；建好后把地址补到本节和 README 即可。许可建议：页面代码与目录索引以 MIT 开源；试卷原文件版权归学校、出题教师及原整理者，本目录以索引和来源链接为主，如权利方要求删除，仓库与网盘同步下架对应条目。</p>
+<pre style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;overflow-wrap:anywhere">试卷/（GitHub 公开仓库，待创建）
+├─ index.html        本页
+├─ data.json         目录数据（课程→分册→期中/期末/模拟→同名版本）
+├─ README.md         仓库说明与完整目录
+├─ 微积分/微积分 I/期中|期末|模拟/…
+├─ 大学物理/大学物理（上）|（下）|C/期中|期末|模拟/…
+└─ 网盘索引.md       大文件/压缩包在 TeraBox 的位置（分享链接待补）</pre>
+<div class="chips">
+<button class="chip" id="dlJson" type="button">下载 data.json</button>
+<button class="chip" id="dlReadme" type="button">下载 README.md</button>
+<button class="chip" id="dlHtml" type="button">下载 index.html</button>
+<button class="chip" id="copyTree" type="button">复制仓库目录结构</button>
+</div>
+<p id="exportMsg" aria-live="polite"></p>
+</section>
+</div>
+<script>
+var GH1="GitHub · sunshine-sutingjun/XMU-CS23-Learning-Resources",GH2="GitHub · Misaka-xxw/XMU-CS-exam",GH3="GitHub · alkali210/XMU-ChemLearning",GH4="GitHub · hgcode1130/XMU_C_language_PeerTeacher",PDF="公开试卷 PDF · chzhc.cn",OFF="厦门大学精品课程官网",GH5="GitHub · lovemaoli/XMU_SeLearning",GH6="GitHub · YUK1PEDIA/XMU-SE",GH7="GitHub · Zeppeli777/XMU-SE-2023-Resources",GH8="GitHub · yj-w-03/XMU-CS-junior-year",GH9="GitHub · wegret/XMU_Assembly";
+function p(t,m,s,u,b){return{t:t,m:m,s:s,u:u,b:b||""}}
+function g(t,gm,vs){return{g:t,gm:gm,vs:vs}}
+var DATA=[
+{name:"微积分",note:"顶层文件夹「微积分」；下面按罗马数字分册单独放。公开原卷目前主要集中在微积分 I（卷面再分 I-1 / I-2，条目标题里保留）；II、III、IV 暂未找到可核实的公开原卷，标待补。",subs:[
+{name:"微积分 I",types:{
+"期中":[
+g("微积分 I-1 期中试卷（2016-2017 至 2024-2025，第一学期）","同一课程历年卷，逐年分开；每份试卷旁有同名解答/答案文件。",[
+p("2016-2017 / 2017-2018 / 2018-2019 学年第一学期期中试卷 + 解答","PDF · 有解答",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD","ans"),
+p("2019-2020 / 2020-2021 / 2021-2022 学年第一学期期中试卷 + 解答","PDF · 有解答",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD","ans"),
+p("2022-2023 / 2023-2024 / 2024-2025 学年第一学期期中试卷 + 答案/解答","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD","ans")]),
+g("微积分 I 期中试卷（2023-2024 秋 / 2024-2025 秋 / 2025-2026 秋）","历年同名卷逐年分开；每年有「原卷」与「含答案」两版，不合并。",[
+p("2023-2024秋 · 微积分I_2023-2024秋_期中试卷.pdf（原卷版）","PDF · 无答案版",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7"),
+p("2023-2024秋 · 微积分I_2023-2024秋_期中试卷(含答案).pdf（含答案版）","PDF · 含答案",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans"),
+p("2024-2025秋 · 期中试卷.pdf（原卷版）/ 期中试卷(含答案).pdf（含答案版）","PDF · 两版并存",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7"),
+p("2025-2026秋 · 期中试卷.pdf（原卷版）/ 期中试卷(含答案).pdf（含答案版）","PDF · 两版并存",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7"),
+p("2025-2026学年第一学期微积分I-1期中试卷.pdf","PDF · 答案情况未标注",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7")]),
+p("微积分 I-2 期中试卷 · 2025.4.12（2024-2025 第二学期，理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/76e84ed0622a5b3ea7beff2b1542128ee8a2dd9a.pdf"),
+p("微积分 I-2 期中试卷 · 2024.4.27（2023-2024 第二学期，理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/f3465536c670b3a456203e1a1c54d323bb072502.pdf"),
+p("微积分 I-2 期中试卷 · 2023.4.16（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/63fcb63d22214bbce8a9eb7f3cb380ffc4f3770a.pdf"),
+p("微积分 I-2 期中试卷 · 2022.4.23（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/c9c0cab90df680da12f776863fefbfea1cf63878.pdf"),
+p("微积分 I-2 期中试卷 · 2019.4.13（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/ac7c8f1a8d0ac4ae43427599659ccce0bb4ce786.pdf")],
+"期末":[
+g("微积分 I 期末试卷（2023-2024 秋）","同名四份：原版、_v2、含答案、含答案_v2。内容可能有别，全部保留分版本。",[
+p("版本1：微积分I_2023-2024秋_期末试卷.pdf","PDF · 无答案",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7"),
+p("版本2（原标识 _v2）：微积分I_2023-2024秋_期末试卷_v2.pdf","PDF · 无答案 · 与版本1内容差异待核对",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7"),
+p("版本3：微积分I_2023-2024秋_期末试卷(含答案).pdf","PDF · 含答案",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans"),
+p("版本4（原标识 _v2）：微积分I_2023-2024秋_期末试卷(含答案)_v2.pdf","PDF · 含答案 · 与版本3内容差异待核对",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")]),
+g("微积分 I 期末试卷（2024-2025 秋 / 2025-2026 秋）","历年同名卷逐年分开；每年原版、_v2、含答案版并存，不合并。",[
+p("2024-2025秋：期末试卷.pdf / 期末试卷_v2.pdf / 期末试卷(含答案).pdf","PDF · 三版并存",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7"),
+p("2025-2026秋：期末试卷(含答案).pdf / 期末试卷(含答案)_v2.pdf","PDF · 两版均为含答案，差异待核对",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")]),
+g("微积分 I-1 期末试卷（2014-2015 至 2024-2025，第一学期）","历年卷逐年分开；同年有「试卷」「试卷（A卷）」「解答/答案」等同名近名文件，框在一起不合并。",[
+p("2017-2018：期末试卷.pdf / 期末试卷（A卷）.pdf，各有对应解答","PDF · 有解答 · 两份试卷内容差异待核对",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans"),
+p("2018-2019：期末试卷.pdf / 期末试卷（A).pdf，各有解答/答案","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans"),
+p("2019-2020：期末试卷.pdf / 期末试卷（A卷).pdf，答案与解答各一份","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans"),
+p("2020-2021：期末考试A卷.pdf / 第一学期期末试卷.pdf，各有答案/解答","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans"),
+p("2021-2022 / 2022-2023 / 2023-2024 / 2024-2025 第一学期期末考试 + 答案/解答（2022-2023 另有 A 卷评分标准）","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans"),
+p("更早年份：14-15 A卷解答.doc、2015-2016 答案.doc、2016-2017 答案.doc 与解答.pdf","DOC/PDF · 以答案/解答为主，原卷待补",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans")]),
+p("微积分 I-1 期末试卷 · 2024.1.9（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/57532700882a82d8bf8d958ac7ec861d3dae009c.pdf"),
+p("微积分 I-1 期末试卷 · 2023.2.18（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/d9870ab7e7d3475aeef83f5254f3d962e5ad7a16.pdf"),
+p("微积分 I-1 期末试卷 · 2022.1.2（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/a7e793e3240f431bc3dffadf29c4311fe79ac684.pdf"),
+p("微积分 I-1 期末试卷 · 2021.1.5（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/f2320158a98d4dcde92d0e42b6bd05d3e2d99f84.pdf"),
+p("微积分 I-1 期末试卷 · 2020.1.8（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/5416dd6dbf0d7af7126c29384cd4f64ef4111921.pdf"),
+p("微积分 I-2 期末试卷 · 2024.6.12（2023-2024 第二学期，理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/663bacf1f4c88c1110177c4e011d17eb8817821d.pdf"),
+p("微积分 I-2 期末试卷 · 2023.6.20（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/15df8f218c1c3cfe776a91c99eb03e10dd7f9226.pdf"),
+p("微积分 I-2 期末试卷 · 2022.6.9（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/8cd7dbee4cbd4e1dc30bf3724e7c5bab7ef308e4.pdf"),
+p("微积分 I-2 期末试卷 · 2019.6.12（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/16aea34eeb93e957d276ff1882f6930722bfb969.pdf"),
+p("微积分 I-2 期末试卷 · 2018.6.20（理工类 A 卷）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/49744f51173c51330fc2be58d6839236c9ae5f85.pdf")],
+"模拟":[p("暂未找到可核实的微积分 I 模拟卷","待补 · 不用真题或习题冒充模拟","","","wait")]}},
+{name:"微积分 II",types:{"期中":[p("待补","暂未找到可核实的公开原卷","","","wait")],"期末":[p("待补","暂未找到可核实的公开原卷","","","wait")],"模拟":[p("待补","","","","wait")]}},
+{name:"微积分 III",types:{"期中":[p("待补","仓库目录中有微积分III课程文件夹，试卷待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("待补","同上，待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}},
+{name:"微积分 IV",types:{"期中":[p("待补","仓库目录中有微积分IV课程文件夹，试卷待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("待补","同上，待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}}]},
+{name:"大学物理",note:"顶层文件夹「大学物理」；上、下册单独分开，不混排。卷面有 A / B 类之分，条目标题里保留。",subs:[
+{name:"大学物理（上）",types:{
+"期中":[
+p("大学物理 B上 期中试卷：17-18、18-19（含答案 A 卷）、20-21、21-22、22-23 A 卷、2024 A 卷","DOCX/PDF · 部分含答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E4%B8%AD"),
+p("大物 B 期中解答：15162 试卷解答.doc、16172 期中考答案.pdf","DOC/PDF · 答案/解答",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E4%B8%AD","ans")],
+"期末":[
+g("大学物理 B上 期末试卷 A 卷","同名 A 卷历年多份，年份标注不同或未标注，框在一起逐份列。",[
+p("22-23 B上A卷.docx","DOCX · 2022-2023 学年标注",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7"),
+p("《大学物理B上》期末试卷A卷.docx（年份未标注）","DOCX · 年份未标注，与 22-23 版是否同卷待核对",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7"),
+p("2023-2024学年大学物理B期末试卷（A卷）（答案暂无）.pdf","PDF · 答案暂无（文件名标注）",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7")]),
+p("大学物理 B上 期末试卷：15-16 A 卷、16-17 A 卷、18-19（含答案）A 卷","DOC/DOCX · 18-19 含答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7"),
+p("大学物理 B 期末试卷：2010-2011、2011-2012、2012-2013 学年","PDF · 答案情况未标注 · 目录归在 B（上）下",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7"),
+p("大学物理 B 期末试卷：2013-2014 A 卷 / B 卷（答案暂无）、2014-2015 A 卷 / B 卷（答案暂无）","PDF · B 卷答案暂无（文件名标注）",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7")],
+"模拟":[p("模拟 · B上期末_自测题.pdf","自测/模拟 · 非期末真题，单独放",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB","mock")]}},
+{name:"大学物理（下）",types:{
+"期中":[
+p("大学物理 B（下）期中考试 A 卷 · 2024 年 11 月","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/e469f16fad5e7481018d0e54fe0e217f5266f753.pdf"),
+p("大学物理 B下 期中试卷：2022-2023 A 卷、2023-2024 A 卷（答案暂无，另有答案.md）","PDF/MD · 2023-2024 有单独答案文件",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8B%EF%BC%89/%E6%9C%9F%E4%B8%AD"),
+p("大物 A/B 下期中试题解答：15161、16171、17181（A 卷解答/参考解答）","DOC/DOCX · 解答",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8B%EF%BC%89/%E6%9C%9F%E4%B8%AD","ans"),
+p("18191《大学物理A下》期中试卷（含答案）A卷 / 18191《大学物理B下》期中试卷（含答案）A卷","DOCX · 含答案 · A/B 两类分开列",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8B%EF%BC%89/%E6%9C%9F%E4%B8%AD","ans"),
+p("19201大物期中试卷（目录）、1B期中.pdf、4B期中.pdf","年份/卷别标注不完整，待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8B%EF%BC%89/%E6%9C%9F%E4%B8%AD","wait")],
+"期末":[
+p("大学物理 B（下）期末考试 A 卷 · 2025 年 1 月","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/bc2a40057a5e334c3301f094543e66777a3f91bc.pdf"),
+p("大学物理 B（下）期末试卷 A 卷 · 2023 年 2 月","原卷 PDF（7 页）· 无答案",PDF,"https://chzhc.cn/xmu-am/files/9a0aa44daf7e849a7b6f0b268932864461ae80c0.pdf"),
+p("2023-2024大学物理B下A卷参考答案.pdf","PDF · 参考答案，原卷待补",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8B%EF%BC%89/%E6%9C%9F%E6%9C%AB/%E8%AF%95%E5%8D%B7","ans")],
+"模拟":[p("待补","暂未找到可核实的大学物理（下）模拟卷","","","wait")]}}]},
+{name:"高等数学",note:"找到的原卷卷面只标「高等数学 A」，未标上/下册，不硬塞进上或下，先直接放在课程文件夹下并注明。",types:{
+"期中":[p("待补","暂未找到可核实的高等数学期中原卷","","","wait")],
+"期末":[
+g("高等数学 A 课程试卷（A 卷）","同名历年两份，年份标注不同，框在一起逐份列。",[
+p("高等数学 A 课程试卷 · 2006.6.2（高数 A 教学组）","原卷 PDF · 无答案 · 分册未标注",PDF,"https://chzhc.cn/xmu-am/files/4e09f54d64ee80c57d4cef675cc2443e66f6df22.pdf"),
+p("高等数学 A 课程试卷（经管类 A 组，A 卷，年份未标注）","原卷 PDF · 无答案 · 年份与分册未标注",PDF,"https://chzhc.cn/xmu-am/files/f90282a99dc13d2d6b77bd61431d626ca1db4027.pdf")])],
+"模拟":[p("待补","","","","wait")]}},
+{name:"线性代数",note:"按分册/类别分开：线性代数 I 与线性代数（A）不混排。",subs:[
+{name:"线性代数 I",types:{"期中":[p("待补","","","","wait")],"期末":[p("线性代数 I 课程试卷 · 期末 A 卷 · 2024.6.14","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/84c60eff1c711699f74d377f1bb73e1e5b887477.pdf")],"模拟":[p("待补","","","","wait")]}},
+{name:"线性代数（A）",types:{
+"期中":[p("线性代数（A）期中试卷目录","目录内含试卷子目录，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E4%B8%AD%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0","wait")],
+"期末":[
+p("线性代数期末试题：2010、2011、2012、2013（各有答案文件）","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0","ans"),
+g("2015 年 6 月线性代数期末试卷","同月多份近名文件，类别标注不同，框在一起不合并。",[
+p("版本1：2015.6 线代 期末 试卷.pdf（另有答案.pdf）","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0","ans"),
+p("版本2：2015线性代数期末试卷A.pdf","PDF · 答案情况未标注",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0"),
+p("版本3：2015.6.10-线代B-A卷.pdf（另有答案.doc）","PDF · B 类 A 卷 · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0","ans")]),
+p("线代期末试卷：2015.1、2016.1、2016.6、2017.1、2017.6、2018.1、2019.1（多有答案文件）","DOC/DOCX/PDF · 多数有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0","ans"),
+p("2016 / 2017 线性代数期末试题（答案暂缺）","PDF · 答案暂缺（文件名标注）",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0"),
+p("《线性代数》期末试卷 A：19 排版版、192001 答案、202001 A(1)、21221（含答案）","DOCX/PDF · 部分含答案 · 同名版本并存",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0"),
+p("更早年份：2007.1-A卷.pdf、20120108线代期末试题（A）(答案).doc、20130120 / 20140109 期末试题答案","PDF/DOC · 部分只有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0(A)/%E6%9C%9F%E6%9C%AB%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0")],
+"模拟":[p("待补","","","","wait")]}}]},
+{name:"概率统计",note:"按类别分开：概率统计（A）与概率统计 I / II 不混排。",subs:[
+{name:"概率统计（A）",types:{
+"期中":[
+p("概率期中试卷：2009、2011、2013 概率论与数理统计期中试题 + 答案","PDF · 有答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期中","ans"),
+p("概率期中试卷：2015 B 卷、2017-2018（题目加答案）、2018、19、21、22、22232","PDF/DOCX · 多数含答案/讲评",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期中")],
+"期末":[
+g("2020 概率统计期末试卷 B / C","同名两版：一版未标答案情况，一版明确无答案，框在一起。",[
+p("版本1：2020期末试卷B.pdf","PDF · 答案情况未标注",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("版本2：2020期末试卷B（无答案）.pdf","PDF · 无答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("版本1：2020期末试卷C.pdf","PDF · 答案情况未标注",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("版本2：2020期末试卷C（无答案）.pdf","PDF · 无答案",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("2020期末试卷D卷.pdf","PDF · 答案情况未标注",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷")]),
+g("概率统计期末考试 A 卷 ver.5（18192 / 2019）","文件名相近、可能同卷不同标注，框在一起分版本。",[
+p("版本1：18192期末考试A卷ver.5 (1).doc","DOC · 学年学期代码 18192",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("版本2：2019期末考试A卷ver.5.doc","DOC · 与 22-23 版是否同卷待核对",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("2019期末考试B卷ver.5.doc","DOC · B 卷",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷")]),
+p("概率统计期末试题：2008（答案暂无）、2012 A 卷 / B 卷（答案暂无）、2016 A 卷 / B 卷","PDF · 部分答案暂无",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("2021年期末卷A（概统）.doc / 2021期末考试B卷v2.doc","DOC · B 卷为 v2 版",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期末/试卷"),
+p("概率统计（A）期末试卷 · 学年学期 24252，A 卷（卷面标注）","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/61a7edf71d5bf2b0fdbf9808fbb73c0aa7d11c27.pdf"),
+p("概率统计期末试卷 · 2012.1，A 卷","整理版 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/9a2bfdecf2ef60027a3c23d2c38cda4800353c39.pdf")],
+"模拟":[
+p("模拟 · 概率论与数理统计期中参考试题1 + 答案","参考试题，非期中真题，单独放模拟",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期中","mock"),
+p("模拟 · 概率论与数理统计期中参考试题2 + 答案","参考试题，非期中真题，单独放模拟",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/概率统计(A)/期中","mock")]}},
+{name:"概率统计 I",types:{"期中":[p("待补","仓库中有概率统计I期末目录，期中待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("概率统计 I 期末目录","目录入口，逐份年份待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}},
+{name:"概率统计 II",types:{"期中":[p("待补","仓库中有概率统计II目录，试卷待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("待补","同上",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}}]},
+{name:"高等代数",note:"官网精品课程公开试题与参考答案；半期卷归期中，单元考试卷在来源目录中未单列。",types:{
+"期中":[
+p("高等代数半期考试卷：23-24 第一学期、22-23 第一学期（试题 + 参考答案，可下载）","官网公开 · 有参考答案",OFF,"https://gdjpkc.xmu.edu.cn/TestPaperList.aspx?cID=35&Page=2","ans"),
+p("09-10 学年第一学期高等代数期中试卷参考答案 · 2009.11.12，A 卷","PDF · 参考答案卷",OFF,"https://gdjpkc.xmu.edu.cn/Document/2009111809144714751.pdf","ans")],
+"期末":[
+p("高等代数期末考试卷：23-24 第一学期、22-23 第一学期（试题 + 参考答案，可下载）","官网公开 · 有参考答案",OFF,"https://gdjpkc.xmu.edu.cn/TestPaperList.aspx?cID=35&Page=2","ans"),
+p("高等代数期末考试卷：23-24 第二学期、22-23 第二学期（试题 + 参考答案，标注禁止下载）","官网公开目录 · 有参考答案",OFF,"https://gdjpkc.xmu.edu.cn/TestPaperList.aspx?cID=35&Page=2","ans"),
+p("06-07 学年第三学期高等代数期末试卷参考答案 · 2007.7.27，A 卷","PDF · 参考答案卷",OFF,"https://gdjpkc.xmu.edu.cn/Document/2010051805131377101.pdf","ans")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"离散数学",types:{
+"期中":[p("离散数学期中目录","目录入口，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/离散数学","wait")],
+"期末":[
+p("离散数学期末目录","目录入口，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/离散数学","wait"),
+g("离散数学课程试卷（A 卷）","同名两份，年级标注不同，框在一起。",[
+p("2008 年级，A 卷","原卷 PDF · 无答案 · 考试年份未标注",PDF,"https://chzhc.cn/xmu-am/files/0fa5bf260da5043478b875365bc658485d0de0b0.pdf"),
+p("2007 年级，A 卷","原卷 PDF · 无答案 · 考试年份未标注",PDF,"https://chzhc.cn/xmu-am/files/2c9057464907d3eee1d61cc86a953f5456dae43d.pdf")])],
+"模拟":[p("待补","","","","wait")]}},
+{name:"C语言程序设计",types:{
+"期中":[
+p("C 语言期中试题：2019、2020、2024（试题及答案）","学生整理仓库目录 · 有答案",GH4,"https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md","ans"),
+p("C语言程序设计期中目录","目录入口，逐份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/C语言程序设计","wait")],
+"期末":[
+p("C语言程序设计2019期末试题.pdf + 2019期末试题答案.md","PDF/MD · 有答案",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/blob/main/C%E8%AF%AD%E8%A8%80","ans"),
+p("C 语言期末试题：2012-2019（部分含详细解答）","学生整理仓库目录 · 部分有解答",GH4,"https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md"),
+p("C语言程序设计期末目录","目录入口，逐份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/C语言程序设计","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"C++程序设计",types:{
+"期中":[p("C++ 期中试题和复习资料目录","试题与复习资料混放，逐份待核实真题/模拟属性",GH4,"https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md","wait")],
+"期末":[p("C++ 期末试题和复习资料目录（含历年真题）","与模拟题同目录，逐份待核实后分开",GH4,"https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md","wait")],
+"模拟":[p("模拟 · C++ 期末模拟题（仓库 final 目录内，含大量模拟题）","模拟单独放 · 逐份年份/答案待核实",GH4,"https://github.com/hgcode1130/xmu_c_language_peerteacher/blob/HEAD/README.md","mock")]}},
+{name:"Python程序设计",types:{
+"期中":[p("待补","","","","wait")],
+"期末":[p("待补","暂未找到可核实的期末原卷","","","wait")],
+"模拟":[p("模拟 · py期末模拟+pta答案（目录）","期末模拟 + PTA 答案 · 非真题",GH3,"https://github.com/alkali210/XMU-ChemLearning/tree/main/大二第1学期/Python程序设计","mock")]}},
+{name:"数据结构",types:{
+"期中":[p("数据结构期中目录","目录入口，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/数据结构","wait")],
+"期末":[p("数据结构期末目录","目录入口，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/数据结构","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"算法设计与分析",types:{
+"期中":[p("待补","","","","wait")],
+"期末":[p("算法设计与分析 A 课程考试 A 卷 · 学年学期 20232，2021 级","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/f552b0137d7ac1329f63ac2cc842f1472ac45e88.pdf")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"计算机网络与通信",types:{
+"期中":[
+p("计算机网络与通信 · 2025 年期中考试","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/f2687a7da2b6206f5e03e7945cac90d8fda808ef.pdf"),
+p("计算机网络与通信期中目录","目录入口，逐份年份待核实",GH1,"https://github.com/sunshine-sutingjun/XMU-CS23-Learning-Resources/tree/main/计算机网络与通信","wait")],
+"期末":[p("待补","仓库中有计算机网络与通信课程目录，期末卷待核实",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"操作系统",types:{
+"期中":[p("操作系统 midterm_exam 目录","目录入口，逐份年份待核实",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/操作系统","wait")],
+"期末":[p("操作系统 Final_exam 目录","目录入口，逐份年份待核实",GH2,"https://github.com/Misaka-xxw/XMU-CS-exam/tree/main/操作系统","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"电力电子技术",types:{"期中":[p("待补","","","","wait")],"期末":[p("电力电子技术 A 课程考试 · 2024-2025 学年秋季学期，2023 年级","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/cdb24ae1c93d5e1ca2232088fe0c8eb867570e39.pdf")],"模拟":[p("待补","","","","wait")]}},
+{name:"热学",types:{
+"期中":[p("热学课程期中试卷（参考答案）","PDF · 参考答案",PDF,"https://chzhc.cn/xmu-am/files/6cec328a54859bec31f6c29d5a3b5385ebef9a1f.pdf","ans")],
+"期末":[p("热学课程期末试卷 · 2019-2020 学年，A 卷","原卷 PDF · 答案情况未标注",PDF,"https://chzhc.cn/xmu-am/files/a793c0bc1e45e76edd8b1ddef14fa8dcc5f125db.pdf")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"力学",types:{"期中":[p("待补","","","","wait")],"期末":[
+g("力学期末试卷","同名两份，年级标注不同，框在一起。",[
+p("2010 级期末试卷","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/9e9581b63c436a9c4b3c3df9220484a855d7ca77.pdf"),
+p("2011 级期末试卷","原卷 PDF · 无答案",PDF,"https://chzhc.cn/xmu-am/files/4dbde79cd64713dbbda7074159498bda810ad562.pdf")])],
+"模拟":[p("待补","","","","wait")]}},
+{name:"数值分析",types:{"期中":[p("待补","","","","wait")],"期末":[p("数值分析课程试卷 · 2005 年级，A 卷","原卷 PDF · 无答案 · 考试年份未标注",PDF,"https://chzhc.cn/xmu-am/files/eb4115e591e7c05c66c729581f582bc0d3ad4fbc.pdf")],"模拟":[p("待补","","","","wait")]}},
+{name:"有机化学",types:{
+"期中":[p("待补","仓库有有机化学试卷与作业答案目录，期中/期末待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],
+"期末":[p("有机化学试卷真题目录","目录入口，逐份年份待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"结构化学",types:{
+"期中":[p("结构化学期中目录","目录入口，逐份年份待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],
+"期末":[p("结构化学期末目录","目录入口，逐份年份待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],
+"模拟":[p("待补","","","","wait")]}},
+{name:"基础化学",note:"按罗马数字分册分开。",subs:[
+{name:"基础化学 I",types:{"期中":[p("待补","仓库有基础化学I课程目录，试卷待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("待补","同上",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}},
+{name:"基础化学 II",types:{"期中":[p("待补","仓库有基础化学II试卷目录，期中/期末待逐份核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"期末":[p("基础化学 II 试卷目录","目录入口，逐份年份待核实",GH3,"https://github.com/alkali210/XMU-ChemLearning","wait")],"模拟":[p("待补","","","","wait")]}}]},
+{name:"Java程序设计",types:{"期中":[p("待补","","","","wait")],"期末":[p("Java 程序设计课程试卷 · 07 年级，全英","文档站收录 · 答案情况未标注 · 年份较早", "公开文档站 · ziliaoku.com","https://www.ziliaoku.com/res/info_c312fe6ded964608a22dc5a2cdc84e1f.html")],"模拟":[p("待补","","","","wait")]}},
+{name:"软件工程导论",types:{"期中":[p("待补","","","","wait")],"期末":[p("软件工程导论课程试卷 · 2007 级，A 卷","文档站收录 · 答案情况未标注 · 年份较早","公开文档站 · renrendoc.com","https://m.renrendoc.com/paper/323827999.html")],"模拟":[p("待补","","","","wait")]}},
+{name:"大学英语",note:"大学英语分级/分册较多，暂未找到可核实的厦大本科原卷，先留文件夹待补，不拿四六级或模拟题冒充。",types:{
+"期中":[p("待补","暂未找到可核实的公开原卷","","","wait")],
+"期末":[p("待补","暂未找到可核实的公开原卷","","","wait")],
+"模拟":[p("待补","","","","wait")]}}
+];
+// 新增条目集中放这里：课程→分册（无分册填 null）→期中/期末/模拟；同名不同版本用 g() 框成同名文件夹。
+var EXTRA=[
+{course:"微积分",sub:"微积分 I",type:"期中",items:[g("微积分 I-1 期中试卷（另一仓库版，2010-2022）","与上面同名历年卷来自不同仓库，内容/扫描版本可能有别，框在一起不合并；逐年分开，多有答案文件。",[p("2010 / 2011 / 2012 / 2013（A、B卷）/ 2014 微积分Ⅰ-1 期中试题","PDF/DOC · 答案在同目录「答案」子文件夹",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans"),p("2015-2016 / 2016-2017 / 2017-2018 / 2018-2019（A卷）/ 2019-2020 学年第一学期期中试卷 + 解答","DOC/PDF · 有解答 · 2015-2016 有 doc/pdf 两版",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans"),p("2020 / 2021 / 2022（含答案）微积分Ⅰ-1 期中试题","PDF · 2022 含答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans")]),p("微积分 I-2 期中试卷：2011-2019、2021、2022、2023（含答案），各年另有答案文件","PDF/DOCX · 有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%BE%AE%E7%A7%AF%E5%88%86I-2/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans"),p("微积分 I-2 期中试卷解答：2018-2019、2020-2021（A卷）、2021-2022 第二学期","PDF · 解答版，原卷见同仓库期末/期中目录对照",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E9%AB%98%E6%95%B0%E4%B8%8B/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"微积分",sub:"微积分 I",type:"期末",items:[p("微积分 I-2 期末试卷：2009-2010 至 2019-2020 多学年（2011-2012 答案暂无），多有评分标准/解答","PDF · 多数有评分标准",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%BE%AE%E7%A7%AF%E5%88%86I-2/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans"),p("微积分 I-2 期末考试：2020-2021 / 2021-2022 / 2022-2023 第二学期 + 解答","PDF · 有解答",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E9%AB%98%E6%95%B0%E4%B8%8B/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E6%9C%AB","ans"),p("微积分 I-1 期末试卷（另一仓库版）：2017-2018 / 2018-2019 / 2019-2020 / 2020-2021 / 2022-2023（A卷），多有解答","PDF · 有解答 · 与已有同名卷分版本保留",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")]},
+{course:"大学物理",sub:"大学物理 C",type:"期中",items:[p("大学物理 C 期中试卷：1213 / 1314 / 14152 / 15162 / 1718，多为解答版；另有《大学物理C》期中试卷（含答案）A卷","PDF/DOCX · 多数含答案 · C 类与 B 类分开，不混进上/下册",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86C/%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"大学物理",sub:"大学物理 C",type:"期末",items:[p("大学物理 C 期末试卷：2012-2013（无答案）、2013-2014（附答案）、14152 A卷、15162 A卷+解答、16172 A卷+答案","PDF/DOC/DOCX · 部分含答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86C/%E6%9C%9F%E6%9C%AB","ans")]},
+{course:"大学物理",sub:"大学物理 C",type:"模拟",items:[p("模拟 · 期末复习测试一.pdf","复习测试，非期末真题，单独放模拟",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86C/%E6%97%A0%E7%AD%94%E6%A1%88","mock")]},
+{course:"大学物理",sub:"大学物理（上）",type:"期中",items:[p("大学物理 B上 期中试卷解答：10112 / 11122 / 12132 / 13142 / 14152 / 15162 / 16172 试卷讲解版；另有大物B期中试卷（2022含答案）","DOC/PDF · 解答/讲解版",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans")]},
+{course:"大学物理",sub:"大学物理（上）",type:"期末",items:[p("大学物理 B 期末试卷（另一仓库版）：2007-2008 至 2014-2015 学年 A/B 卷、1819A/B（A卷）、2019（含答案）、2021（A卷）","PDF/DOCX · 部分答案暂无 · 同名历年卷分版本保留",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","")]},
+{course:"大学物理",sub:"大学物理（上）",type:"模拟",items:[p("模拟 · 样卷（含答案）.docx","样卷，非期末真题，单独放模拟",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E5%A4%A7%E5%AD%A6%E7%89%A9%E7%90%86B%EF%BC%88%E4%B8%8A%EF%BC%89/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","mock")]},
+{course:"高等数学",sub:null,type:"期末",items:[p("高等数学期末试题：2010-2015（各有答案）、2016（试题+答案）","DOC/PDF · 有答案 · 来源目录归在微积分I-1下，卷面分册未标注，不硬分上/下",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E5%BE%AE%E7%A7%AF%E5%88%86I-1/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")]},
+{course:"线性代数",sub:"线性代数（A）",type:"期中",items:[p("线性代数期中试题：2010、2012 A/B、2013 A/B、2014-2015、2015.4 / 2015.11、2016.4 / 2016.11、2017.4、2018、2019（含答案）、2020（含答案）、2021（含答案）","PDF/DOC · 多数有答案文件",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/%E6%9C%9F%E4%B8%AD%E8%80%83%E8%AF%95%E8%B5%84%E6%96%99","ans")]},
+{course:"线性代数",sub:"线性代数（A）",type:"模拟",items:[p("模拟 · 线性代数模拟练习 1-5（2-5 含答案）","模拟练习，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/%E6%9C%9F%E6%9C%AB%E8%80%83%E8%AF%95%E8%B5%84%E6%96%99","mock"),p("模拟 · 线性代数三套试卷（试卷一/2/三及答案）","年份与真题/模拟属性未标注，按练习卷放模拟，不冒充真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/%E6%9C%9F%E6%9C%AB%E8%80%83%E8%AF%95%E8%B5%84%E6%96%99/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E4%B8%89%E5%A5%97%E8%AF%95%E5%8D%B7","mock")]},
+{course:"概率统计",sub:"概率统计（A）",type:"期中",items:[p("概率统计（A）期中考 · 242502（2024-2025 第二学期）：定稿卷 + 参考答案","PDF/DOCX · 有参考答案",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8B/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/25%E5%B9%B4%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"概率统计",sub:"概率统计（A）",type:"模拟",items:[p("模拟 · 期末模拟卷 0A + 参考答案","模拟卷，非期末真题",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8B/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/%E6%9C%9F%E6%9C%AB","mock")]},
+{course:"概率统计",sub:"概率统计 I",type:"期中",items:[p("概率统计 I 期中试题：2007-08（试题及答案）、2009 / 2011 / 2013 / 2015B / 2017 / 2018，多有答案；另有 2021-2022、222301 期中答案","DOC/PDF/DOCX · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/%E6%9C%9F%E4%B8%AD%E5%A4%8D%E4%B9%A0%E8%B5%84%E6%96%99","ans")]},
+{course:"概率统计",sub:"概率统计 I",type:"期末",items:[p("概率统计 I 期末试题：2015 A/B、2016 A/B、2017 A、2018 A/B、2019 A、2020 A（含答案）、2022 A（含答案），多有答案文件","PDF/DOC · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/%E6%9C%9F%E6%9C%AB%E5%A4%8D%E4%B9%A0%E8%B5%84%E6%96%99","ans")]},
+{course:"概率统计",sub:"概率统计 I",type:"模拟",items:[p("模拟 · 概率统计 I 期中参考试卷 1-3 + 答案；期末参考试卷 1-5 + 答案","参考试卷，非真题，单独放模拟",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%A6%82%E7%8E%87%E7%BB%9F%E8%AE%A1/%E6%9C%9F%E4%B8%AD%E5%A4%8D%E4%B9%A0%E8%B5%84%E6%96%99","mock")]},
+{course:"离散数学",sub:null,type:"期中",items:[p("离散数学期中考 A 卷：2021 年、2022 年；另有 2009 / 2011 / 2013 期中试题解答","DOC · 部分只有解答",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"离散数学",sub:null,type:"期末",items:[g("离散数学期末 A 卷（历年）","同名 A 卷逐年分开；2019 年有两份近名文件，框在一起不合并。",[p("2013 / 2015 年离散数学期末考试试题（无答案）","PDF · 无答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E6%9C%AB",""),p("2018 A卷.doc + 2018A卷 答案.pdf","DOC/PDF · 有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E6%9C%AB","ans"),p("版本1：2019A卷.doc；版本2：A卷2019.doc（另有 A卷2019答案.doc）","DOC · 两份是否同卷待核对",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E6%9C%AB",""),p("2021 年期末考 A.doc + 2021期末A卷答案.pdf；2022-2023 学年 A 卷答案.docx","DOC/PDF/DOCX · 有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E6%9C%AB","ans"),p("厦门大学离散数学期末试卷 2007 年（数学学院）/ 2008 年（软件学院版）","PDF · 学院版本不同，分开列",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/%E6%9C%9F%E6%9C%AB","")])]},
+{course:"C语言程序设计",sub:null,type:"期中",items:[p("C 语言期中试题：2010 / 2011 / 2012 / 2013 / 2015 / 2018（试卷及答案）/ 2019 / 2020，多有答案文件；另有共享版试题与 key","PDF/DOC/DOCX/PPTX · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/C%20Language%20Design/%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"C语言程序设计",sub:null,type:"期末",items:[g("C 语言期末试题（历年同名卷）","同年多格式/多版本并存（如 2012、2013、2016 各有 doc/pdf 及含答案版），框在一起不合并。",[p("2011 A卷、2012、2013、2014（含答案）、2015（答案缺）、2016 A（含答案）/ 2016、2021 B（含答案）、2021 级期末试题","DOC/DOCX/PDF · 部分含答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/C%20Language%20Design/%E6%9C%9F%E6%9C%AB","ans"),p("C语言程序设计 2012 / 2013 / 2014 / 2015 / 2016 期末试题（含答案）","DOC · 含答案 · 与上一行同年卷可能重叠，版本待核对",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/C%20Language%20Design/%E6%9C%9F%E6%9C%AB","ans"),p("期末上机考试：2018 级参考代码、2019 级 A 卷、2020 期末上机考、期末考编程题","PDF/DOC · 上机卷单独标注",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/C%20Language%20Design/%E4%B8%8A%E6%9C%BA%E8%80%83%E8%AF%95","")])]},
+{course:"C语言程序设计",sub:null,type:"模拟",items:[p("模拟 · 2020 样卷、2021 模拟 / 模拟2（答案缺）、期末试卷（样卷）、模拟练习 1-4（含答案）","样卷/模拟练习，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/C%20Language%20Design/%E6%9C%9F%E6%9C%AB","mock")]},
+{course:"C++程序设计",sub:null,type:"期末",items:[p("C++ 期末试卷：2019-2020 期末试卷、202006 C++ A卷、c++期末试题B + 期末试题B答案","PDF/DOCX · B 卷有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/C%2B%2B/%E6%9C%9F%E6%9C%AB","ans")]},
+{course:"C++程序设计",sub:null,type:"模拟",items:[p("模拟 · 16周模拟题 + 答案、C++模拟试题-1-2（另有带答案版）、C++试题3","模拟题，非真题；试题3 属性未标注，一并放模拟待核实",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/C%2B%2B/%E6%9C%9F%E6%9C%AB","mock")]},
+{course:"数据结构",sub:null,type:"期中",items:[p("数据结构与算法期中：18191 期中 A 答案、201911 / 202111 期中小测答案、24 数据结构近年期中","PDF/DOC/DOCX · 多为答案/小测",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E6%9C%9F%E4%B8%AD","ans")]},
+{course:"数据结构",sub:null,type:"期末",items:[p("数据结构期末试题：2006 A/B 及 cyj/zch/zxl 版、2007 A/B 及 zch 版、2009 A/B/C 及 zch 版、2010 A 等（试题及答案目录）","PDF/DOC · 同年多版本并存，不合并",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E8%AF%95%E9%A2%98%E5%8F%8A%E7%AD%94%E6%A1%88","")]},
+{course:"数据结构",sub:null,type:"模拟",items:[p("模拟 · 数据结构期中模拟卷、2006《数据结构》期中参考试卷 + 答案","模拟/参考卷，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E6%9C%9F%E4%B8%AD","mock")]},
+{course:"算法设计与分析",sub:null,type:"期中",items:[p("算法期中：算法22期中+真题+答案、算法去年期中题目（年份未标注）","DOCX · 含答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90/%E5%A4%8D%E4%B9%A0%E6%9D%90%E6%96%99/%E5%BE%80%E5%B9%B4%E7%9C%9F%E9%A2%98","ans"),p("2025 春夏算法分析期中答案（打印版）","DOC · 答案版，原卷待补",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90","ans")]},
+{course:"算法设计与分析",sub:null,type:"期末",items:[p("算法往年真题：08 级期末试卷（含答案）、2017 级算法试卷回忆、往年算法真题（拍照版）、算法分析试卷（真题汇总版，无答案）","PDF/DOCX · 回忆/汇总版已注明",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90/%E5%A4%8D%E4%B9%A0%E6%9D%90%E6%96%99/%E5%BE%80%E5%B9%B4%E7%9C%9F%E9%A2%98","ans"),p("算法分析试卷（真题汇总版，但无答案）","PDF · 汇总版 · 与上一条同名、不同仓库，版本待核对",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","")]},
+{course:"算法设计与分析",sub:null,type:"模拟",items:[p("模拟 · 算法-课堂复习试卷 + 手写答案","课堂复习卷，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90/%E5%A4%8D%E4%B9%A0%E6%9D%90%E6%96%99","mock")]},
+{course:"计算机网络与通信",sub:null,type:"期末",items:[p("计算机网络期末试卷：2017 级、2018 级、《计算机网络》课程试卷 2010 级软件工程专业","PDF · 课程名作「计算机网络」，与「计算机网络与通信」同文件夹并注明",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E6%9C%AB",""),p("计算机网络期末真题重点（整理版）","PDF · 重点整理，非原卷",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C","")]},
+{course:"操作系统",sub:null,type:"期末",items:[g("操作系统期末试卷（21 级）","同名文件出现在两个仓库，内容可能相同或有别，框在一起分版本。",[p("版本1：(非常重要)21期末.pdf","PDF · 答案情况未标注",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%AE%9E%E7%94%A8%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F",""),p("版本2：(非常重要)21操作系统期末.pdf","PDF · 答案情况未标注",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%9C%9F%E6%9C%AB","")]),p("操作系统往年真题：11 级真题答案、2017 级试卷回忆、17 回忆、22 期末回忆","DOCX/TXT · 回忆版已注明 · 仓库中标注「不是本校真题」的两份未收录",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%AE%9E%E7%94%A8%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E5%BE%80%E5%B9%B4%E6%9D%90%E6%96%99/%E5%BE%80%E5%B9%B4%E7%9C%9F%E9%A2%98","ans")]},
+{course:"Java程序设计",sub:null,type:"期中",items:[p("Java 上机考试：2023 第一次上机考试、22 软工第二次上机考试、19/20 软工上机考试","DOCX/PDF · 上机卷",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/Java%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/%E6%9C%9F%E4%B8%AD","")]},
+{course:"Java程序设计",sub:null,type:"期末",items:[p("Java 期末试卷：08-09 Java 期末试卷 A、《JAVA程序设计》期末考试试题（二）、《JAVA语言程序设计》期末考试试题及答案（另有副本版）","DOC/DOCX · 部分含答案 · 年份较早/未标注",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/Java%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/Java%E6%9C%9F%E6%9C%AB%E5%A4%8D%E4%B9%A0","ans")]},
+{course:"Java程序设计",sub:null,type:"模拟",items:[p("模拟 · Java 样卷（两份，含难度偏低标注版）、第一次/第二次上机考试模拟","样卷/模拟，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/Java%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/Java%E6%9C%9F%E6%9C%AB%E5%A4%8D%E4%B9%A0","mock")]},
+{course:"软件工程导论",sub:null,type:"期中",items:[g("23-24 软件工程导论期中考试","同名文件在两个仓库各一份（pdf/docx，另有副本版），框在一起分版本。",[p("版本1：23-24软件工程导论期中考试 1.pdf","PDF",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%BD%AF%E5%B7%A5%E5%AF%BC%E8%AE%BA",""),p("版本2：23-24软件工程导论期中考试 1.docx / 副本…(2).docx","DOCX · 两份 docx 是否同卷待核对",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%BD%AF%E5%B7%A5%E5%AF%BC%E8%AE%BA/%E6%9C%9F%E4%B8%AD","")])]},
+{course:"软件工程导论",sub:null,type:"期末",items:[p("软件工程导论期末：060708 期末试卷及答案、19 级期末试卷复现、期末考试试题","DOC/DOCX/PDF · 复现版已注明",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%BD%AF%E5%B7%A5%E5%AF%BC%E8%AE%BA/%E5%BE%80%E5%B1%8A%E6%9D%90%E6%96%99","ans")]}];
+EXTRA.forEach(function(x){var c=DATA.filter(function(d){return d.name===x.course})[0];if(!c)return;var holder=c;if(x.sub){if(!c.subs)c.subs=[];holder=c.subs.filter(function(d){return d.name===x.sub})[0];if(!holder){holder={name:x.sub,types:{"期中":[],"期末":[],"模拟":[]}};c.subs.push(holder)}}if(!holder.types)holder.types={"期中":[],"期末":[],"模拟":[]};holder.types[x.type]=(holder.types[x.type]||[]).concat(x.items)});
+// 本轮新增课程文件夹（只按课程名称分，不分学院）
+DATA.push(
+{name:"计算机组成原理",note:"期中、期末分开；样卷归模拟。加密卷只标文件名，不提供密码。",types:{"期中":[p("计算机组成原理期中：2022-4-17 期中考卷、2023-4-22 期中考试考卷 + 答案、2023-2024 第二学期期中试卷","PDF · 2023 卷有答案 · 部分为加密版",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/%E6%9C%9F%E4%B8%AD","ans"),p("组成原理 2023-2024 第二学期期中试卷（另一仓库版）+ 期中十几人讨论答案","PDF · 同名卷不同仓库，版本待核对",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E4%B8%AD","ans"),p("25 期中考试答卷（docx/pdf 两版）","DOCX/PDF · 答卷版",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86","")],"期末":[p("计算机组成原理期末：16 级 A/B 卷+答案、17 级 A 卷+答案、2018 年 A/B 卷+答案、2019 年 A/B 卷+答案、2020 年 A/B/C 卷+答案","PDF · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/%E6%9C%9F%E6%9C%AB","ans")],"模拟":[p("模拟 · 计算机组成原理考卷样卷1（2023 年毕业班考）/ 样卷2（2022 年期末）自写答案与解析","样卷+解析，非原卷单独放模拟",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E6%9C%AB","mock")]}},
+{name:"数据库系统概论",note:"卷面也有作「数据库原理」「数据库系统原理」的，同一课程文件夹并在条目里注明原名。",types:{"期中":[p("待补","暂未找到可核实的期中原卷（只有知识点梳理，未收录）","","","wait")],"期末":[g("数据库期末试卷（历年）","课程名标注不同（概论/原理/系统原理），逐份保留原名。",[p("期末考试（A卷）.pdf（年份未标注）+ 2018 级期末试卷自写答案","PDF · 有自写答案",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%AE%BA/%E5%8D%B7%E5%AD%90","ans"),p("2021-数据库系统原理试卷（A）（docx/pdf 两版）","DOCX/PDF · 两版内容待核对",GH8,"https://github.com/yj-w-03/XMU-CS-junior-year/tree/main/spring%20quarter/Database%20system",""),p("2022 年《数据库原理》期末试卷 A（有答案）/ 2023 年《数据库原理》期末试卷 B（有答案）","DOC/DOCX · 有答案",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%AE%BA","ans")])],"模拟":[p("待补","","","","wait")]}},
+{name:"嵌入式系统",note:"往年考卷 A/B 卷分开列，答案文件同目录。",types:{"期中":[p("嵌入式期中.pdf（年份未标注）","PDF · 答案情况未标注",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%B5%8C%E5%85%A5%E5%BC%8F","")],"期末":[p("嵌入式系统期末考卷：2018 / 2019 / 2020 年下半年 A、B 卷（各有答案）、2022 年下半年 A、B 卷答案","PDF · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F/%E5%8D%B7%E5%AD%90","ans"),p("嵌入式系统期末考卷（另一仓库版）：2018-2023 年下半年 A 卷（各有答案）","PDF · 有答案 · 与上一条同名年份重叠，版本待核对",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F/%E6%9C%9F%E6%9C%AB/%E5%BE%80%E5%B9%B4%E8%80%83%E5%8D%B7","ans")],"模拟":[p("待补","","","","wait")]}},
+{name:"电路原理",note:"来源目录也作「电路」「电路分析」，同一文件夹并注明。",types:{"期中":[p("电路原理期中试卷：2009（答案暂无）、2011、2014（后两份有答案）","PDF · 部分有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E7%94%B5%E8%B7%AF/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7","ans"),p("电路分析 2024 年期中考试试卷 + 答案","PDF · 有答案",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8B/%E7%94%B5%E8%B7%AF%E5%8E%9F%E7%90%86/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E4%B8%AD","ans")],"期末":[p("电路期末试卷：2012-2013（答案暂无）、2013-2014 A/B、2014-2015、2015-2016 A/B（B 答案暂无），多有答案文件","PDF · 多数有答案",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E7%94%B5%E8%B7%AF/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")],"模拟":[p("模拟 · 电路分析期中样卷（19202）+ 样卷答案","样卷，非真题",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8B/%E7%94%B5%E8%B7%AF%E5%8E%9F%E7%90%86/%E5%8D%B7%E5%AD%90/%E6%9C%9F%E4%B8%AD","mock")]}},
+{name:"汇编语言",note:"上机题与笔试分开标注；实验报告未收录。",types:{"期中":[p("待补","","","","wait")],"期末":[p("汇编期末测试题、汇编期末.pdf（年份未标注）","DOCX/PDF · 属性按目录归期末，待核实",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80/%E6%9C%9F%E6%9C%AB%E5%A4%8D%E4%B9%A0","wait"),p("往届上机题（2022-2023）：20 级 / 21 级 / 22 级上机题目","上机真题 · 题目说明在仓库目录",GH9,"https://github.com/wegret/XMU_Assembly/tree/main/%E5%BE%80%E5%B1%8A%E4%B8%8A%E6%9C%BA%E9%A2%9822-23%E5%B9%B4","")],"模拟":[p("待补","","","","wait")]}},
+{name:"思想道德修养与法律基础",note:"来源目录简称「思修」「思修与法基」，同一文件夹。",types:{"期中":[p("待补","","","","wait")],"期末":[g("思修期末试卷（历年同名卷）","同一份卷在仓库两个目录各存一份的，框在一起分版本。",[p("2014-2015 年第1学期末考试试卷（A卷）、2014－2015 学年第2学期《思修与法基》试题 A","PDF",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E6%80%9D%E4%BF%AE/%E5%89%8D%E5%87%A0%E5%B9%B4%E8%AF%95%E5%8D%B7",""),p("2015-2016（一）期末试卷 A 卷；2015-2016（2）期末试题 A 卷（两个目录各一份，版本1/版本2）","PDF · 两份是否同卷待核对",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E6%80%9D%E4%BF%AE/%E5%89%8D%E5%87%A0%E5%B9%B4%E8%AF%95%E5%8D%B7",""),p("思修法基期末试卷 2016201701 A / B（A 卷两个目录各一份）","PDF",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8A/%E6%80%9D%E4%BF%AE/%E5%89%8D%E5%87%A0%E5%B9%B4%E8%AF%95%E5%8D%B7","")])],"模拟":[p("待补","","","","wait")]}},
+{name:"中国近现代史纲要",note:"",types:{"期中":[p("待补","","","","wait")],"期末":[p("厦门大学 2010 年 / 2011 年近代史纲要期末试卷及答案（doc/pdf 两版）","DOC/PDF · 有答案 · 两格式版本并存",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%80%E4%B8%8B/%E8%BF%91%E4%BB%A3%E5%8F%B2%E7%BA%B2%E8%A6%81/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7","ans")],"模拟":[p("待补","章节试题属练习题，未收录为模拟卷","","","wait")]}},
+{name:"马克思主义基本原理",note:"",types:{"期中":[p("待补","","","","wait")],"期末":[p("2019 年 6 月马原试题（整理版）","DOCX · 期末属性按时间推定，待核实",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%A9%AC%E5%8E%9F/%E5%BE%80%E5%B1%8A%E8%B5%84%E6%96%99","wait")],"模拟":[p("模拟 · 期末自测题（毛概+马原 2021 版）","自测题，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8A/%E6%AF%9B%E6%A6%82/%E6%AF%9B%E6%A6%82%E9%A2%98%E5%BA%93","mock")]}},
+{name:"军事理论",note:"",types:{"期中":[p("待补","","","","wait")],"期末":[p("军事理论往年考题汇总","DOCX · 汇总版，期中/期末属性待核实",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E5%86%9B%E7%90%86","wait")],"模拟":[p("待补","","","","wait")]}},
+{name:"多媒体技术",note:"",types:{"期中":[p("待补","","","","wait")],"期末":[p("多媒体卷子.pdf（年份未标注）","PDF · 答案情况未标注",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E5%A4%9A%E5%AA%92%E4%BD%93%E6%8A%80%E6%9C%AF/%E6%9C%9F%E6%9C%AB","")],"模拟":[p("待补","","","","wait")]}},
+{name:"软件项目管理",note:"",types:{"期中":[p("待补","","","","wait")],"期末":[p("21 卷子（2021 级期末卷，年份按文件名）","PDF · 答案情况未标注",GH6,"https://github.com/YUK1PEDIA/XMU-SE/tree/main/%E5%A4%A7%E4%B8%89%E4%B8%8B/%E8%BD%AF%E4%BB%B6%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86/%E6%9C%9F%E6%9C%AB","")],"模拟":[p("待补","","","","wait")]}},
+{name:"计算机图形学",note:"目前只有样卷答案，原卷待补。",types:{"期中":[p("待补","","","","wait")],"期末":[p("待补","","","","wait")],"模拟":[p("模拟 · 2023 年图形学 B 卷答案（样卷）","DOCX · 样卷答案",GH7,"https://github.com/Zeppeli777/XMU-SE-2023-Resources/tree/main/%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%A8%8B/%E5%A4%A7%E4%BA%8C%E4%B8%8B/%E5%9B%BE%E5%BD%A2%E5%AD%A6","mock")]}},
+{name:"IT英语",note:"与大学英语分开，不混排。",types:{"期中":[p("待补","","","","wait")],"期末":[p("待补","","","","wait")],"模拟":[p("模拟 · IT 英语期末样卷","PDF · 样卷，非真题",GH5,"https://github.com/lovemaoli/XMU_SeLearning/tree/master/%E8%8B%B1%E8%AF%AD/IT%20English","mock")]}});
+var list=document.getElementById("list"),q=document.getElementById("q"),stats=document.getElementById("stats"),none=document.getElementById("none"),filter="all";
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function badge(b){if(b==="mock")return '<span class="badge mock">模拟</span>';if(b==="wait")return '<span class="badge wait">待补/待核实</span>';if(b==="ans")return '<span class="badge ans">有答案</span>';return ""}
+function paperHTML(x,ver){var t=(ver?'<span class="ver">'+esc(ver)+'</span>':"")+(x.u?'<a href="'+x.u+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t));return '<li class="paper" data-s="'+esc((x.t+" "+x.m+" "+x.s).toLowerCase())+'">'+badge(x.b)+t+'<div class="meta">'+esc(x.m)+(x.s?" · 来源："+esc(x.s):"")+'</div></li>'}
+function typesHTML(types){var h="",order=["期中","期末","模拟"],cls={"期中":"t-mid","期末":"t-fin","模拟":"t-mock"};order.forEach(function(tp){var items=types[tp]||[];h+='<div class="typewrap" data-type="'+tp+'"><div class="type"><span class="tag '+cls[tp]+'">'+tp+'</span><span style="color:var(--mut);font-weight:400;font-size:13px">'+items.length+' 项</span></div><ul>';items.forEach(function(x){if(x.g){var yr=/历年|逐年|标注不同/.test(x.gm);h+='<li class="group" data-s="'+esc(x.g.toLowerCase())+'"><h4>📁 '+esc(x.g)+'</h4><p class="gmeta">'+(yr?"同名/历年文件夹":"同名文件夹 · 同一张卷的不同版本")+' · '+esc(x.gm)+'</p><ul>';x.vs.forEach(function(v,i){h+=paperHTML(v,yr||/^版本/.test(v.t)?"":"版本"+(i+1))});h+='</ul></li>'}else h+=paperHTML(x)});h+='</ul></div>'});return h}
+function countCourse(c){var n=0;function add(t){["期中","期末","模拟"].forEach(function(k){(t[k]||[]).forEach(function(x){if(x.g)x.vs.forEach(function(v){if(v.b!=="wait")n++});else if(x.b!=="wait")n++})})}if(c.types)add(c.types);(c.subs||[]).forEach(function(s){add(s.types)});return n}
+var total=0;DATA.forEach(function(c){total+=countCourse(c)});
+stats.textContent="共 "+DATA.length+" 门课程文件夹 · 已收录 "+total+" 条试卷/版本条目（待补占位不计入）· 来源以 GitHub 公开仓库为主";
+DATA.forEach(function(c,ci){var el=document.createElement("section");el.className="course"+(ci<2?" open":"");el.dataset.name=c.name.toLowerCase();var inner='<button type="button"><span class="folder"></span>'+esc(c.name)+'<span class="count">'+(countCourse(c)?countCourse(c)+' 条':'待补')+'</span><span class="chev">›</span></button><div class="body">';if(c.note)inner+='<p class="cnote">'+esc(c.note)+'</p>';if(c.types)inner+=typesHTML(c.types);(c.subs||[]).forEach(function(s){inner+='<div class="subf open"><button type="button"><span class="folder"></span>'+esc(s.name)+'<span class="chev">›</span></button><div class="body">'+typesHTML(s.types)+'</div></div>'});inner+='</div>';el.innerHTML=inner;list.appendChild(el)});
+document.addEventListener("click",function(e){var b=e.target.closest(".course>button,.subf>button");if(b)b.parentElement.classList.toggle("open")});
+document.getElementById("expand").onclick=function(){document.querySelectorAll(".course,.subf").forEach(function(x){x.classList.add("open")})};
+document.getElementById("collapse").onclick=function(){document.querySelectorAll(".course,.subf").forEach(function(x){x.classList.remove("open")})};
+document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;document.querySelectorAll("[data-f]").forEach(function(x){x.classList.toggle("on",x===b)});apply()});
+q.addEventListener("input",apply);
+function apply(){var kw=q.value.trim().toLowerCase(),any=false;document.querySelectorAll(".course").forEach(function(course){var courseHit=!kw||course.dataset.name.indexOf(kw)>-1,courseShow=false;course.querySelectorAll(".typewrap").forEach(function(tw){var typeOk=filter==="all"||tw.dataset.type===filter,show=false;tw.querySelectorAll("li.paper").forEach(function(li){var hit=typeOk&&(courseHit||li.dataset.s.indexOf(kw)>-1||(li.closest(".group")&&li.closest(".group").dataset.s.indexOf(kw)>-1));li.classList.toggle("hide",!hit);if(hit)show=true});tw.querySelectorAll(".group").forEach(function(gr){var gv=[].some.call(gr.querySelectorAll("li.paper"),function(li){return !li.classList.contains("hide")});gr.classList.toggle("hide",!gv)});tw.classList.toggle("hide",!show);if(show)courseShow=true});course.querySelectorAll(".subf").forEach(function(sf){var sv=[].some.call(sf.querySelectorAll(".typewrap"),function(tw){return !tw.classList.contains("hide")});sf.classList.toggle("hide",!sv);if(sv&&(kw||filter!=="all"))sf.classList.add("open")});course.classList.toggle("hide",!courseShow);if(courseShow){any=true;if(kw||filter!=="all")course.classList.add("open")}});none.classList.toggle("hide",any)}
+
+function flatItem(x){if(x.g)return{group:x.g,note:x.gm,versions:x.vs.map(flatItem)};return{title:x.t,meta:x.m,source:x.s,url:x.u,badge:x.b||null,storage:x.u?"索引链接（原文件在来源处）":"待补"}}
+function exportData(){return{title:"试卷",school:"厦门大学",level:"本科",updated:"2026-12-27",structure:"课程→分册→期中/期末/模拟→同名版本文件夹",storage:{github:"公开仓库待创建，尚未提供链接",terabox:"大文件/压缩包后续放 TeraBox 网盘（1TB），仓库留索引位置，分享链接待补"},courses:DATA.map(function(c){var o={course:c.name,note:c.note||null};if(c.types)o.types=mapTypes(c.types);if(c.subs)o.subs=c.subs.map(function(s){return{name:s.name,types:mapTypes(s.types)}});return o})}}
+function mapTypes(t){var o={};["期中","期末","模拟"].forEach(function(k){o[k]=(t[k]||[]).map(flatItem)});return o}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);msg("已生成 "+name+"，下载后放进 GitHub 仓库根目录即可。")}
+function msg(t){document.getElementById("exportMsg").textContent=t}
+function readme(){var L=["# 试卷","","厦门大学本科试卷目录：只按课程名称分文件夹，分册（上/下、I/II/III/IV）单独分开，里面分期中 / 期末 / 模拟；同名但版本可能不同的卷子框在同名文件夹里分版本列。模拟单独放，不混进真题。","","## 存放","- GitHub 公开仓库：待创建（本文件即仓库 README，建仓后补仓库地址）。","- 大文件/压缩包：先放 TeraBox 网盘（1TB），仓库在对应课程下留索引位置，分享链接待补。","- 许可：页面代码与目录索引 MIT；试卷原文件版权归学校、出题教师及原整理者，本仓库以索引与来源链接为主，权利方要求删除时同步下架。",""];
+function item(x,ind){if(x.g){L.push(ind+"- 📁 **"+x.g+"**（"+x.gm+"）");x.vs.forEach(function(v){item(v,ind+"  ")});return}L.push(ind+"- "+(x.u?"["+x.t+"]("+x.u+")":x.t)+(x.m?" — "+x.m:"")+(x.s?" · 来源："+x.s:""))}
+function types(t,lv){["期中","期末","模拟"].forEach(function(k){L.push(lv+" "+k,"");(t[k]||[]).forEach(function(x){item(x,"")});L.push("")})}
+DATA.forEach(function(c){L.push("## "+c.name,"");if(c.note)L.push(c.note,"");if(c.types)types(c.types,"###");(c.subs||[]).forEach(function(s){L.push("### "+s.name,"");types(s.types,"####")})});
+L.push("整理于 2026-12-27。");return L.join("\n")}
+document.getElementById("dlJson").onclick=function(){download("data.json",JSON.stringify(exportData(),null,2),"application/json")};
+document.getElementById("dlReadme").onclick=function(){download("README.md",readme(),"text/markdown")};
+document.getElementById("dlHtml").onclick=function(){download("index.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html")};
+document.getElementById("copyTree").onclick=function(){var t="试卷/\n├─ index.html\n├─ data.json\n├─ README.md\n├─ 课程名/分册（上/下、I/II/III/IV）/期中|期末|模拟/同名版本文件夹/\n└─ 网盘索引.md（大文件/压缩包在 TeraBox，分享链接待补）";if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg("仓库目录结构已复制。")},function(){msg(t)})}else msg(t)};
+</script>
+</body>
+</html>
