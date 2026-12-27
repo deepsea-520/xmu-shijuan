@@ -1,0 +1,31 @@
+name: Move answers beside papers
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move answer files beside papers
+        run: |
+          python3 - <<'PY'
+          import os,shutil
+          moved=0
+          for root,dirs,files in os.walk('试卷'):
+              if os.path.basename(root)=='答案':
+                  parent=os.path.dirname(root)
+                  for f in files:
+                      src=os.path.join(root,f); dst=os.path.join(parent,f)
+                      if os.path.exists(dst):
+                          base,ext=os.path.splitext(f); dst=os.path.join(parent,base+'（答案）'+ext)
+                      shutil.move(src,dst); moved+=1
+          for root,dirs,files in os.walk('试卷',topdown=False):
+              if os.path.basename(root)=='答案' and not os.listdir(root): os.rmdir(root)
+          print('moved',moved)
+          PY
+          git config user.name deepsea-520
+          git config user.email deepsea-520@muse.ai
+          git add -A
+          git commit -m 'Move answer files beside exam papers'
+          git push
