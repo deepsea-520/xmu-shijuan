@@ -1,6 +1,6 @@
 <p align="center"><img src="xmu-emblem.png" alt="厦门大学校徽" width="160"></p>
 
-# 试卷
+# XMU-Personal Use
 
 厦门大学本科试卷。本项目按课程名称整理公开可核实的历年试卷与模拟试卷文件及索引，不按学院分类。
 
