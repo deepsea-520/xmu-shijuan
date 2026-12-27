@@ -1,0 +1,23 @@
+name: Expand exam archives
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip archives into folders
+        run: |
+          python3 - <<'PY'
+          import zipfile,glob,os
+          for z in sorted(glob.glob('试卷文件/*.zip')):
+              with zipfile.ZipFile(z) as f: f.extractall('试卷')
+              print(z)
+          PY
+          rm -rf 试卷文件
+          git config user.name deepsea-520
+          git config user.email deepsea-520@muse.ai
+          git add -A
+          git commit -m 'Expand exam archives into course folders'
+          git push
