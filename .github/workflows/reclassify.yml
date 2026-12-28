@@ -1,0 +1,26 @@
+name: Reclassify practice papers
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move dated practice papers to finals
+        run: |
+          python3 - <<'PY'
+          import os,shutil,re
+          base='试卷/线性代数/线性代数 I'
+          moves=[(f'{base}/模拟/线性代数模拟试卷-1（年份待核实）.pdf',f'{base}/期末/线性代数I期末试卷（2022·年份据文件日期）.pdf'),(f'{base}/模拟/线性代数模拟试卷-2（年份待核实）.pdf',f'{base}/期末/线性代数I期末试卷（2023·年份据文件日期）.pdf')]
+          for s,d in moves:
+              if os.path.exists(s): shutil.move(s,d); print('moved',d)
+          s=open('README.md',encoding='utf-8').read()
+          s=s.replace('期中 443、期末 823、模拟 92','期中 443、期末 825、模拟 90')
+          open('README.md','w',encoding='utf-8').write(s)
+          PY
+          git config user.name deepsea-520
+          git config user.email deepsea-520@muse.ai
+          git add -A
+          git commit -m 'Reclassify dated practice papers as finals'
+          git push
